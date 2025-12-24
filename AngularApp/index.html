@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html ng-app="bankApp">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Banka Uygulaması</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body ng-controller="BankController as vm">
+    <div class="container mt-5">
+        <div class="row">
+            <div class="col-md-12">
+                <h1 class="text-center mb-4">
+                    <i class="fas fa-university"></i> Banka Uygulaması
+                </h1>
+            </div>
+        </div>
+
+        <!-- Alert Messages -->
+        <div class="row" ng-if="vm.message">
+            <div class="col-md-12">
+                <div class="alert" ng-class="vm.messageType" role="alert">
+                    {{ vm.message }}
+                </div>
+            </div>
+        </div>
+
+        <!-- Account Selection -->
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5>Hesap Seçimi</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-group">
+                            <label>Hesap Numarası:</label>
+                            <select class="form-control" ng-model="vm.selectedAccountNumber" 
+                                    ng-change="vm.loadAccountDetails()" ng-options="account.accountNumber as (account.accountNumber + ' - ' + account.accountHolder) for account in vm.accounts">
+                                <option value="">-- Hesap Seçiniz --</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Account Details -->
+        <div class="row mb-4" ng-if="vm.currentAccount">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header bg-info text-white">
+                        <h5>Hesap Bilgileri</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p><strong>Hesap Sahibi:</strong> {{ vm.currentAccount.accountHolder }}</p>
+                                <p><strong>Hesap No:</strong> {{ vm.currentAccount.accountNumber }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p><strong>Bakiye:</strong> 
+                                    <span class="badge badge-success badge-lg">
+                                        {{ vm.currentAccount.balance | currency:'₺' }}
+                                    </span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Transaction Operations -->
+        <div class="row" ng-if="vm.currentAccount">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h5>Para Yatır</h5>
+                    </div>
+                    <div class="card-body">
+                        <form ng-submit="vm.deposit()">
+                            <div class="form-group">
+                                <label>Tutar (₺):</label>
+                                <input type="number" class="form-control" ng-model="vm.depositAmount" 
+                                       placeholder="Yatırılacak tutarı girin" step="0.01" required>
+                            </div>
+                            <button type="submit" class="btn btn-success btn-block" ng-disabled="vm.loading">
+                                <span ng-if="vm.loading">
+                                    <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                                    İşleniyor...
+                                </span>
+                                <span ng-if="!vm.loading">Para Yatır</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header bg-danger text-white">
+                        <h5>Para Çek</h5>
+                    </div>
+                    <div class="card-body">
+                        <form ng-submit="vm.withdraw()">
+                            <div class="form-group">
+                                <label>Tutar (₺):</label>
+                                <input type="number" class="form-control" ng-model="vm.withdrawAmount" 
+                                       placeholder="Çekilecek tutarı girin" step="0.01" required>
+                            </div>
+                            <button type="submit" class="btn btn-danger btn-block" ng-disabled="vm.loading">
+                                <span ng-if="vm.loading">
+                                    <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                                    İşleniyor...
+                                </span>
+                                <span ng-if="!vm.loading">Para Çek</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- All Accounts Table -->
+        <div class="row mt-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header bg-secondary text-white">
+                        <h5>Tüm Hesaplar</h5>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-striped table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Hesap No</th>
+                                    <th>Hesap Sahibi</th>
+                                    <th>Bakiye</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr ng-repeat="account in vm.accounts" 
+                                    ng-class="{'table-primary': account.accountNumber === vm.selectedAccountNumber}">
+                                    <td>{{ account.accountNumber }}</td>
+                                    <td>{{ account.accountHolder }}</td>
+                                    <td>{{ account.balance | currency:'₺' }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/services/bankService.js"></script>
+    <script src="js/controllers/bankController.js"></script>
+</body>
+</html>
